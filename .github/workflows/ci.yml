@@ -1,0 +1,247 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  DOTNET_VERSION: '7.0.x'
+  SOLUTION_PATH: 'MusicPlayerPC.sln'
+  SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+
+jobs:
+  unit-tests:
+    name: Unit Tests
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+      fail-fast: true
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+    
+    - name: Cache NuGet packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages
+        key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+        restore-keys: |
+          ${{ runner.os }}-nuget-
+    
+    - name: Restore dependencies
+      run: dotnet restore ${{ env.SOLUTION_PATH }}
+    
+    - name: Build
+      run: dotnet build ${{ env.SOLUTION_PATH }} --no-restore --configuration Release
+      env:
+        SENTRY_DSN: ${{ env.SENTRY_DSN }}
+    
+    - name: Run Unit Tests
+      run: |
+        dotnet test Tests/Services/ --no-build --configuration Release --verbosity normal --logger trx --results-directory TestResults/Unit/
+        dotnet test Tests/ViewModels/ --no-build --configuration Release --verbosity normal --logger trx --results-directory TestResults/Unit/
+        dotnet test Tests/Helpers/ --no-build --configuration Release --verbosity normal --logger trx --results-directory TestResults/Unit/
+      env:
+        SENTRY_DSN: ${{ env.SENTRY_DSN }}
+    
+    - name: Upload Unit Test Results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: unit-test-results-${{ matrix.os }}
+        path: TestResults/Unit/
+
+  integration-tests:
+    name: Integration Tests
+    runs-on: windows-latest
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 30
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+    
+    - name: Cache NuGet packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages
+        key: windows-nuget-${{ hashFiles('**/*.csproj') }}
+        restore-keys: |
+          windows-nuget-
+    
+    - name: Restore dependencies
+      run: dotnet restore ${{ env.SOLUTION_PATH }}
+    
+    - name: Build
+      run: dotnet build ${{ env.SOLUTION_PATH }} --no-restore --configuration Release
+      env:
+        SENTRY_DSN: ${{ env.SENTRY_DSN }}
+    
+    - name: Run Integration Tests
+      run: dotnet test Tests/Integration/ --no-build --configuration Release --verbosity normal --logger trx --results-directory TestResults/Integration/
+      env:
+        TEMP_TEST_DIR: ${{ runner.temp }}/MusicPlayerTests
+        SENTRY_DSN: ${{ env.SENTRY_DSN }}
+    
+    - name: Upload Integration Test Results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: integration-test-results
+        path: TestResults/Integration/
+
+  code-coverage:
+    name: Code Coverage
+    runs-on: windows-latest
+    needs: [unit-tests]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+    
+    - name: Cache NuGet packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages
+        key: windows-nuget-${{ hashFiles('**/*.csproj') }}
+        restore-keys: |
+          windows-nuget-
+    
+    - name: Restore dependencies
+      run: dotnet restore ${{ env.SOLUTION_PATH }}
+    
+    - name: Build
+      run: dotnet build ${{ env.SOLUTION_PATH }} --no-restore --configuration Release
+      env:
+        SENTRY_DSN: ${{ env.SENTRY_DSN }}
+    
+    - name: Install coverage tools
+      run: |
+        dotnet tool install --global dotnet-coverage
+        dotnet tool install --global dotnet-reportgenerator-globaltool
+    
+    - name: Run tests with coverage
+      run: |
+        dotnet-coverage collect "dotnet test Tests/ --no-build --configuration Release" -f cobertura -o coverage.cobertura.xml
+      env:
+        SENTRY_DSN: ${{ env.SENTRY_DSN }}
+    
+    - name: Generate HTML coverage report
+      run: |
+        reportgenerator -reports:coverage.cobertura.xml -targetdir:CoverageReport -reporttypes:Html
+    
+    - name: Upload coverage reports
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-reports
+        path: |
+          coverage.cobertura.xml
+          CoverageReport/
+
+  build-winui:
+    name: Build WinUI App
+    runs-on: windows-latest
+    needs: [unit-tests]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+    
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v2
+    
+    - name: Cache NuGet packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages
+        key: windows-nuget-${{ hashFiles('**/*.csproj') }}
+        restore-keys: |
+          windows-nuget-
+    
+    - name: Cache build outputs
+      uses: actions/cache@v4
+      with:
+        path: |
+          **/bin
+          **/obj
+        key: ${{ runner.os }}-build-${{ hashFiles('**/*.csproj') }}
+        restore-keys: |
+          ${{ runner.os }}-build-
+    
+    - name: Restore dependencies
+      run: dotnet restore ${{ env.SOLUTION_PATH }}
+    
+    - name: Build WinUI Project
+      run: dotnet build MusicPlayerPC/MusicPlayerPC.csproj --no-restore --configuration Release
+      env:
+        SENTRY_DSN: ${{ env.SENTRY_DSN }}
+    
+    - name: Publish WinUI Project
+      run: dotnet publish MusicPlayerPC/MusicPlayerPC.csproj --no-build --configuration Release --output ./publish
+      env:
+        SENTRY_DSN: ${{ env.SENTRY_DSN }}
+    
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: winui-build
+        path: ./publish/
+
+  build-msix:
+    name: Build MSIX Package
+    runs-on: windows-latest
+    needs: [build-winui]
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+    
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v2
+    
+    - name: Cache NuGet packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages
+        key: windows-nuget-${{ hashFiles('**/*.csproj') }}
+        restore-keys: |
+          windows-nuget-
+    
+    - name: Restore dependencies
+      run: dotnet restore ${{ env.SOLUTION_PATH }}
+    
+    - name: Build MSIX Package
+      run: msbuild MusicPlayerPC/MusicPlayerPC.csproj /p:Configuration=Release /p:Platform=x64 /p:AppxPackageDir=./AppPackages/ /p:GenerateAppxPackageOnBuild=true
+      env:
+        SENTRY_DSN: ${{ env.SENTRY_DSN }}
+    
+    - name: Upload MSIX Package
+      uses: actions/upload-artifact@v4
+      with:
+        name: msix-package
+        path: MusicPlayerPC/AppPackages/

@@ -1,0 +1,108 @@
+name: Code Coverage Dashboard
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  DOTNET_VERSION: '7.0.x'
+  COVERAGE_THRESHOLD: 80
+
+jobs:
+  coverage:
+    name: Code Coverage
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+    
+    - name: Cache NuGet packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages
+        key: windows-nuget-${{ hashFiles('**/*.csproj') }}
+        restore-keys: |
+          windows-nuget-
+    
+    - name: Restore dependencies
+      run: dotnet restore MusicPlayerPC.sln
+    
+    - name: Build
+      run: dotnet build MusicPlayerPC.sln --no-restore --configuration Release
+    
+    - name: Install coverage tools
+      run: |
+        dotnet tool install --global dotnet-coverage
+        dotnet tool install --global dotnet-reportgenerator-globaltool
+    
+    - name: Run tests with coverage
+      run: |
+        dotnet-coverage collect "dotnet test Tests/ --no-build --configuration Release --verbosity normal" -f cobertura -o coverage.cobertura.xml
+    
+    - name: Generate HTML coverage report
+      run: |
+        reportgenerator -reports:coverage.cobertura.xml -targetdir:coverage-report -reporttypes:"Html;Badges" -title:"Music Player Coverage Report"
+    
+    - name: Extract coverage percentage
+      id: coverage
+      shell: pwsh
+      run: |
+        [xml]$coverage = Get-Content coverage.cobertura.xml
+        $lineRate = [math]::Round([decimal]$coverage.coverage.'line-rate' * 100, 2)
+        echo "percentage=$lineRate" >> $env:GITHUB_OUTPUT
+        echo "Coverage: $lineRate%"
+    
+    - name: Check coverage threshold
+      shell: pwsh
+      run: |
+        $coverage = [decimal]"${{ steps.coverage.outputs.percentage }}"
+        $threshold = [decimal]"${{ env.COVERAGE_THRESHOLD }}"
+        if ($coverage -lt $threshold) {
+          Write-Error "Coverage $coverage% is below threshold $threshold%"
+          exit 1
+        }
+        Write-Host "Coverage $coverage% meets threshold $threshold%"
+    
+    - name: Create coverage badge
+      uses: schneegans/dynamic-badges-action@v1.7.0
+      with:
+        auth: ${{ secrets.GITHUB_TOKEN }}
+        gistID: ${{ secrets.COVERAGE_GIST_ID }}
+        filename: coverage-badge.json
+        label: Coverage
+        message: ${{ steps.coverage.outputs.percentage }}%
+        color: ${{ steps.coverage.outputs.percentage >= 80 && 'brightgreen' || steps.coverage.outputs.percentage >= 60 && 'yellow' || 'red' }}
+    
+    - name: Setup Pages
+      if: github.ref == 'refs/heads/main'
+      uses: actions/configure-pages@v4
+    
+    - name: Upload coverage report to Pages
+      if: github.ref == 'refs/heads/main'
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: coverage-report
+    
+    - name: Deploy to GitHub Pages
+      if: github.ref == 'refs/heads/main'
+      id: deployment
+      uses: actions/deploy-pages@v4
+    
+    - name: Upload coverage artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-reports
+        path: |
+          coverage.cobertura.xml
+          coverage-report/

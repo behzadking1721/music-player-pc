@@ -1,0 +1,12 @@
+- name: Home
+  href: index.md
+- name: User Guide
+  href: user-guide.md
+- name: Developer Guide
+  href: developer-guide.md
+- name: Articles
+  href: articles/
+- name: API Reference
+  href: api/
+- name: GitHub
+  href: https://github.com/USERNAME/REPOSITORY

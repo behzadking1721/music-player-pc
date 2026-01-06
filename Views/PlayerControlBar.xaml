@@ -1,0 +1,123 @@
+<UserControl
+    x:Class="MusicPlayer.Views.PlayerControlBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Height="120">
+
+    <Grid Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}" Padding="16,8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Track Info Section (Left) -->
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+            <Image 
+                Width="64" 
+                Height="64" 
+                Source="{x:Bind ViewModel.CurrentTrackCover, Mode=OneWay}"
+                Stretch="UniformToFill"
+                Margin="0,0,12,0"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock 
+                    Text="{x:Bind ViewModel.CurrentTrackTitle, Mode=OneWay}" 
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    TextTrimming="CharacterEllipsis"/>
+                <TextBlock 
+                    Text="{x:Bind ViewModel.CurrentTrackArtist, Mode=OneWay}" 
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    TextTrimming="CharacterEllipsis"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Controls Section (Center) -->
+        <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center">
+            <!-- Control Buttons -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="0,0,0,8">
+                <Button 
+                    Command="{x:Bind ViewModel.ToggleShuffleCommand}"
+                    AutomationProperties.Name="Shuffle"
+                    ToolTipService.ToolTip="Shuffle">
+                    <FontIcon Glyph="&#xE8B1;"/>
+                </Button>
+                <Button 
+                    Command="{x:Bind ViewModel.PreviousCommand}"
+                    AutomationProperties.Name="Previous Track"
+                    ToolTipService.ToolTip="Previous">
+                    <FontIcon Glyph="&#xE892;"/>
+                </Button>
+                <Button 
+                    Command="{x:Bind ViewModel.PlayPauseCommand}"
+                    Style="{StaticResource AccentButtonStyle}"
+                    AutomationProperties.Name="Play Pause"
+                    ToolTipService.ToolTip="Play/Pause"
+                    x:Name="PlayPauseButton">
+                    <FontIcon x:Name="PlayPauseIcon" Glyph="&#xE768;"/>
+                </Button>
+                <Button 
+                    Command="{x:Bind ViewModel.NextCommand}"
+                    AutomationProperties.Name="Next Track"
+                    ToolTipService.ToolTip="Next">
+                    <FontIcon Glyph="&#xE893;"/>
+                </Button>
+                <Button 
+                    Command="{x:Bind ViewModel.ToggleRepeatCommand}"
+                    AutomationProperties.Name="Repeat"
+                    ToolTipService.ToolTip="Repeat"
+                    x:Name="RepeatButton">
+                    <FontIcon x:Name="RepeatIcon" Glyph="&#xE8EE;"/>
+                </Button>
+            </StackPanel>
+
+            <!-- Progress Slider -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock 
+                    Grid.Column="0"
+                    Text="{x:Bind ViewModel.Position, Mode=OneWay, Converter={StaticResource TimeSpanConverter}}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Margin="0,0,8,0"
+                    VerticalAlignment="Center"
+                    MinWidth="40"/>
+
+                <Slider 
+                    Grid.Column="1"
+                    Value="{x:Bind ViewModel.PositionSeconds, Mode=TwoWay}"
+                    Maximum="{x:Bind ViewModel.DurationSeconds, Mode=OneWay}"
+                    AutomationProperties.Name="Playback Position"
+                    VerticalAlignment="Center"
+                    Margin="8,0"/>
+
+                <TextBlock 
+                    Grid.Column="2"
+                    Text="{x:Bind ViewModel.Duration, Mode=OneWay, Converter={StaticResource TimeSpanConverter}}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    MinWidth="40"/>
+            </Grid>
+        </StackPanel>
+
+        <!-- Volume Section (Right) -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+            <FontIcon Glyph="&#xE767;" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center"/>
+            <Slider 
+                Value="{x:Bind ViewModel.Volume, Mode=TwoWay}"
+                Maximum="1.0"
+                AutomationProperties.Name="Volume Control"
+                Width="100"
+                VerticalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+</UserControl>
+

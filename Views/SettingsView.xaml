@@ -1,0 +1,71 @@
+<UserControl
+    x:Class="MusicPlayer.Views.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" Padding="24">
+            <!-- Header -->
+            <TextBlock x:Uid="SettingsHeader" Style="{StaticResource TitleTextBlockStyle}"/>
+
+            <!-- Appearance Section -->
+            <Expander x:Uid="AppearanceExpander" IsExpanded="True">
+                <StackPanel Spacing="12" Margin="0,8,0,0">
+                    <StackPanel>
+                        <TextBlock x:Uid="ThemeLabel" Margin="0,0,0,4"/>
+                        <ComboBox ItemsSource="{x:Bind ViewModel.AvailableThemes, Mode=OneWay}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedTheme, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    
+                    <ToggleSwitch x:Uid="RtlToggle"
+                                  IsOn="{x:Bind ViewModel.IsRtlEnabled, Mode=TwoWay}"/>
+                </StackPanel>
+            </Expander>
+
+            <!-- Language Section -->
+            <Expander x:Uid="LanguageExpander">
+                <StackPanel Spacing="12" Margin="0,8,0,0">
+                    <StackPanel>
+                        <TextBlock x:Uid="LanguageLabel" Margin="0,0,0,4"/>
+                        <ComboBox ItemsSource="{x:Bind ViewModel.AvailableLanguages, Mode=OneWay}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedLanguage, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    
+                    <InfoBar x:Uid="RestartInfoBar" Severity="Informational" IsOpen="True"/>
+                </StackPanel>
+            </Expander>
+
+            <!-- Accessibility Section -->
+            <Expander x:Uid="AccessibilityExpander">
+                <StackPanel Spacing="12" Margin="0,8,0,0">
+                    <ToggleSwitch x:Uid="AccessibilityToggle"
+                                  IsOn="{x:Bind ViewModel.IsAccessibilityEnabled, Mode=TwoWay}"/>
+                    
+                    <StackPanel>
+                        <TextBlock x:Uid="FontSizeLabel" Margin="0,0,0,4"/>
+                        <Slider Value="{x:Bind ViewModel.FontScale, Mode=TwoWay}"
+                                Minimum="1.0"
+                                Maximum="2.0"
+                                StepFrequency="0.25"
+                                TickFrequency="0.25"
+                                TickPlacement="BottomRight"/>
+                    </StackPanel>
+                    
+                    <ToggleSwitch x:Uid="KeyboardToggle"
+                                  IsOn="{x:Bind ViewModel.IsKeyboardNavigationEnabled, Mode=TwoWay}"/>
+                </StackPanel>
+            </Expander>
+
+            <!-- Action Buttons -->
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,16,0,0">
+                <Button x:Uid="SaveButton" Command="{x:Bind ViewModel.SaveSettingsCommand}" Style="{StaticResource AccentButtonStyle}"/>
+                <Button x:Uid="ResetButton" Command="{x:Bind ViewModel.ResetToDefaultsCommand}"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

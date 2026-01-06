@@ -1,0 +1,239 @@
+name: Release Automation
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g., v1.0.0)'
+        required: true
+        type: string
+
+env:
+  DOTNET_VERSION: '7.0.x'
+  PROJECT_PATH: 'MusicPlayerPC/MusicPlayerPC.csproj'
+  SOLUTION_PATH: 'MusicPlayerPC.sln'
+
+jobs:
+  release:
+    name: Create Release
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    
+    - name: Extract version
+      id: version
+      shell: pwsh
+      run: |
+        if ("${{ github.event.inputs.version }}" -ne "") {
+          $version = "${{ github.event.inputs.version }}"
+        } else {
+          $version = "${{ github.ref_name }}"
+        }
+        $cleanVersion = $version -replace '^v', ''
+        echo "version=$cleanVersion" >> $env:GITHUB_OUTPUT
+        echo "tag=$version" >> $env:GITHUB_OUTPUT
+        echo "Version: $cleanVersion"
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+    
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v2
+    
+    - name: Cache NuGet packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages
+        key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+        restore-keys: |
+          ${{ runner.os }}-nuget-
+    
+    - name: Restore dependencies
+      run: dotnet restore ${{ env.SOLUTION_PATH }}
+    
+    - name: Update version in project
+      shell: pwsh
+      run: |
+        $version = "${{ steps.version.outputs.version }}"
+        $projectFile = "${{ env.PROJECT_PATH }}"
+        $content = Get-Content $projectFile -Raw
+        $content = $content -replace '<Version>.*</Version>', "<Version>$version</Version>"
+        $content = $content -replace '<AssemblyVersion>.*</AssemblyVersion>', "<AssemblyVersion>$version.0</AssemblyVersion>"
+        $content = $content -replace '<FileVersion>.*</FileVersion>', "<FileVersion>$version.0</FileVersion>"
+        Set-Content $projectFile $content
+    
+    - name: Build Release
+      run: dotnet build ${{ env.SOLUTION_PATH }} --no-restore --configuration Release /p:Version=${{ steps.version.outputs.version }}
+    
+    - name: Publish Portable
+      run: |
+        dotnet publish ${{ env.PROJECT_PATH }} --no-build --configuration Release --output ./publish-portable --self-contained false /p:PublishSingleFile=false /p:Version=${{ steps.version.outputs.version }}
+    
+    - name: Build MSIX Package
+      shell: pwsh
+      run: |
+        msbuild ${{ env.PROJECT_PATH }} /p:Configuration=Release /p:Platform=x64 /p:AppxPackageDir=./AppPackages/ /p:GenerateAppxPackageOnBuild=true /p:AppxBundle=Always /p:Version=${{ steps.version.outputs.version }}.0
+    
+    - name: Sign MSIX Package
+      if: env.SIGNING_CERT != ''
+      shell: pwsh
+      env:
+        SIGNING_CERT: ${{ secrets.SIGNING_CERT }}
+        SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+      run: |
+        $certBytes = [Convert]::FromBase64String($env:SIGNING_CERT)
+        $certPath = "signing-cert.pfx"
+        [IO.File]::WriteAllBytes($certPath, $certBytes)
+        
+        Get-ChildItem -Path "./AppPackages/" -Filter "*.msix" -Recurse | ForEach-Object {
+          & "C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64\signtool.exe" sign /f $certPath /p $env:SIGNING_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $_.FullName
+        }
+        
+        Remove-Item $certPath
+    
+    - name: Create Portable ZIP
+      shell: pwsh
+      run: |
+        $version = "${{ steps.version.outputs.version }}"
+        Compress-Archive -Path "./publish-portable/*" -DestinationPath "./MusicPlayerPC-$version-Portable.zip"
+    
+    - name: Generate Release Notes
+      id: release_notes
+      shell: pwsh
+      run: |
+        $version = "${{ steps.version.outputs.tag }}"
+        
+        # Get previous tag
+        $tags = git tag --sort=-version:refname
+        $previousTag = ($tags | Where-Object { $_ -ne $version } | Select-Object -First 1)
+        
+        if ($previousTag) {
+          $commits = git log --pretty=format:"%s" "$previousTag..$version"
+        } else {
+          $commits = git log --pretty=format:"%s"
+        }
+        
+        $added = @()
+        $fixed = @()
+        $changed = @()
+        $removed = @()
+        
+        foreach ($commit in $commits) {
+          if ($commit -match "^(feat|add)") { $added += "- $commit" }
+          elseif ($commit -match "^fix") { $fixed += "- $commit" }
+          elseif ($commit -match "^(update|change|refactor)") { $changed += "- $commit" }
+          elseif ($commit -match "^(remove|delete)") { $removed += "- $commit" }
+          else { $changed += "- $commit" }
+        }
+        
+        $releaseNotes = @"
+        # Release $version
+        
+        ## What's New
+        
+        "@
+        
+        if ($added.Count -gt 0) {
+          $releaseNotes += "`n### ✨ Added`n" + ($added -join "`n") + "`n"
+        }
+        
+        if ($fixed.Count -gt 0) {
+          $releaseNotes += "`n### 🐛 Fixed`n" + ($fixed -join "`n") + "`n"
+        }
+        
+        if ($changed.Count -gt 0) {
+          $releaseNotes += "`n### 🔄 Changed`n" + ($changed -join "`n") + "`n"
+        }
+        
+        if ($removed.Count -gt 0) {
+          $releaseNotes += "`n### 🗑️ Removed`n" + ($removed -join "`n") + "`n"
+        }
+        
+        $releaseNotes += @"
+        
+        ## Installation
+        
+        ### MSIX Package (Recommended)
+        1. Download the `.msix` file
+        2. Double-click to install
+        3. Requires Windows 10/11
+        
+        ### Portable Version
+        1. Download the `.zip` file
+        2. Extract to any folder
+        3. Run `MusicPlayerPC.exe`
+        
+        ## System Requirements
+        - Windows 10 version 1809 or later
+        - .NET 7.0 Runtime (included in MSIX)
+        
+        "@
+        
+        Set-Content -Path "RELEASE_NOTES.md" -Value $releaseNotes
+        
+        # Escape for GitHub output
+        $escapedNotes = $releaseNotes -replace "`r`n", "%0A" -replace "`n", "%0A" -replace '"', '\"'
+        echo "notes=$escapedNotes" >> $env:GITHUB_OUTPUT
+    
+    - name: Find MSIX Package
+      id: msix
+      shell: pwsh
+      run: |
+        $msixFile = Get-ChildItem -Path "./AppPackages/" -Filter "*.msix" -Recurse | Select-Object -First 1
+        if ($msixFile) {
+          echo "path=$($msixFile.FullName)" >> $env:GITHUB_OUTPUT
+          echo "name=$($msixFile.Name)" >> $env:GITHUB_OUTPUT
+        }
+    
+    - name: Create GitHub Release
+      id: create_release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: ${{ steps.version.outputs.tag }}
+        release_name: Music Player PC ${{ steps.version.outputs.version }}
+        body: ${{ steps.release_notes.outputs.notes }}
+        draft: false
+        prerelease: false
+    
+    - name: Upload MSIX Package
+      if: steps.msix.outputs.path != ''
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ${{ steps.msix.outputs.path }}
+        asset_name: ${{ steps.msix.outputs.name }}
+        asset_content_type: application/octet-stream
+    
+    - name: Upload Portable ZIP
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ./MusicPlayerPC-${{ steps.version.outputs.version }}-Portable.zip
+        asset_name: MusicPlayerPC-${{ steps.version.outputs.version }}-Portable.zip
+        asset_content_type: application/zip
+    
+    - name: Upload Release Notes
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ./RELEASE_NOTES.md
+        asset_name: RELEASE_NOTES.md
+        asset_content_type: text/markdown

@@ -1,0 +1,18 @@
+<svg width="200" height="60" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+  <!-- Icon Background Circle -->
+  <circle cx="30" cy="30" r="25" fill="#1e293b" />
+  
+  <!-- Music Note Icon -->
+  <path d="M20 40 L20 20 L35 15 L35 35 M35 35 C35 38.314 32.314 41 29 41 C25.686 41 23 38.314 23 35 C23 31.686 25.686 29 29 29 C30.657 29 32.157 29.672 33.243 30.757" 
+        fill="white" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Sound Waves -->
+  <path d="M40 22 C42 24 42 26 40 28" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M43 19 C46 22 46 28 43 31" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+  
+  <!-- Text -->
+  <text x="65" y="25" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" 
+        font-size="18" font-weight="700" fill="#1e293b">Music Player</text>
+  <text x="65" y="42" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" 
+        font-size="12" font-weight="500" fill="#64748b">PC</text>
+</svg>

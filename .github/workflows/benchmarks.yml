@@ -1,0 +1,159 @@
+name: Performance Benchmarks
+
+on:
+  push:
+    branches: [ main ]
+    paths: 
+      - 'Services/**'
+      - 'Benchmarks/**'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'Services/**'
+      - 'Benchmarks/**'
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: '7.0.x'
+
+jobs:
+  benchmark:
+    name: Run Benchmarks
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+    
+    - name: Cache NuGet packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages
+        key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+        restore-keys: |
+          ${{ runner.os }}-nuget-
+    
+    - name: Restore dependencies
+      run: dotnet restore
+    
+    - name: Build solution
+      run: dotnet build --no-restore --configuration Release
+    
+    - name: Run benchmarks
+      run: |
+        cd Benchmarks
+        dotnet run --configuration Release --no-build -- --filter "*" --exporters html,markdown,csv,json
+    
+    - name: Upload benchmark results
+      uses: actions/upload-artifact@v4
+      with:
+        name: benchmark-results
+        path: |
+          Benchmarks/BenchmarkDotNet.Artifacts/results/*
+    
+    - name: Setup Pages
+      if: github.ref == 'refs/heads/main'
+      uses: actions/configure-pages@v4
+    
+    - name: Prepare benchmark results for Pages
+      if: github.ref == 'refs/heads/main'
+      shell: pwsh
+      run: |
+        $resultsDir = "Benchmarks/BenchmarkDotNet.Artifacts/results"
+        $pagesDir = "benchmark-pages"
+        
+        New-Item -ItemType Directory -Path $pagesDir -Force
+        
+        # Copy HTML reports
+        Get-ChildItem -Path $resultsDir -Filter "*.html" | ForEach-Object {
+          Copy-Item $_.FullName -Destination $pagesDir
+        }
+        
+        # Create index.html
+        $indexContent = @"
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Music Player Performance Benchmarks</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 40px; }
+                h1 { color: #333; }
+                ul { list-style-type: none; padding: 0; }
+                li { margin: 10px 0; }
+                a { text-decoration: none; color: #0066cc; }
+                a:hover { text-decoration: underline; }
+                .timestamp { color: #666; font-size: 0.9em; }
+            </style>
+        </head>
+        <body>
+            <h1>Music Player Performance Benchmarks</h1>
+            <p class="timestamp">Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss UTC')</p>
+            <ul>
+        "@
+        
+        Get-ChildItem -Path $pagesDir -Filter "*.html" | Where-Object { $_.Name -ne "index.html" } | ForEach-Object {
+          $indexContent += "<li><a href=`"$($_.Name)`">$($_.BaseName)</a></li>`n"
+        }
+        
+        $indexContent += @"
+            </ul>
+            <p><a href="https://github.com/${{ github.repository }}">Back to Repository</a></p>
+        </body>
+        </html>
+        "@
+        
+        Set-Content -Path "$pagesDir/index.html" -Value $indexContent
+    
+    - name: Upload benchmark pages
+      if: github.ref == 'refs/heads/main'
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: benchmark-pages
+    
+    - name: Deploy to GitHub Pages
+      if: github.ref == 'refs/heads/main'
+      id: deployment
+      uses: actions/deploy-pages@v4
+    
+    - name: Comment benchmark results on PR
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const path = require('path');
+          
+          const resultsDir = 'Benchmarks/BenchmarkDotNet.Artifacts/results';
+          
+          if (fs.existsSync(resultsDir)) {
+            const markdownFiles = fs.readdirSync(resultsDir).filter(f => f.endsWith('.md'));
+            
+            if (markdownFiles.length > 0) {
+              let comment = '## 🚀 Benchmark Results\n\n';
+              
+              for (const file of markdownFiles) {
+                const content = fs.readFileSync(path.join(resultsDir, file), 'utf8');
+                comment += `### ${file.replace('.md', '')}\n\n`;
+                comment += content + '\n\n';
+              }
+              
+              comment += '---\n*Benchmarks run on GitHub Actions runner*';
+              
+              github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: comment
+              });
+            }
+          }

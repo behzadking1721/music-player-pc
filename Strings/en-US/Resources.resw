@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Music Player</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="SystemTheme" xml:space="preserve">
+    <value>System Default</value>
+  </data>
+  <data name="Accessibility" xml:space="preserve">
+    <value>Accessibility</value>
+  </data>
+  <data name="FontSize" xml:space="preserve">
+    <value>Font Size</value>
+  </data>
+  <data name="KeyboardNavigation" xml:space="preserve">
+    <value>Keyboard Navigation</value>
+  </data>
+  <data name="RightToLeft" xml:space="preserve">
+    <value>Right to Left Layout</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="SettingsHeader" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="AppearanceExpander.Header" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="ThemeLabel.Text" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="RtlToggle.Header" xml:space="preserve">
+    <value>Right to Left Layout</value>
+  </data>
+  <data name="RtlToggle.OnContent" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="RtlToggle.OffContent" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="LanguageExpander.Header" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="LanguageLabel.Text" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="RestartInfoBar.Message" xml:space="preserve">
+    <value>Restart required to apply language changes</value>
+  </data>
+  <data name="AccessibilityExpander.Header" xml:space="preserve">
+    <value>Accessibility</value>
+  </data>
+  <data name="AccessibilityToggle.Header" xml:space="preserve">
+    <value>Enable Accessibility Features</value>
+  </data>
+  <data name="FontSizeLabel.Text" xml:space="preserve">
+    <value>Font Size Scale</value>
+  </data>
+  <data name="KeyboardToggle.Header" xml:space="preserve">
+    <value>Enhanced Keyboard Navigation</value>
+  </data>
+  <data name="SaveButton.Content" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ResetButton.Content" xml:space="preserve">
+    <value>Reset to Defaults</value>
+  </data>
+  <data name="SettingsDialogTitle.Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="AppTitleText.Text" xml:space="preserve">
+    <value>Music Player</value>
+  </data>
+  <data name="SearchBoxPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Search tracks...</value>
+  </data>
+  <data name="EditTagsButton.Content" xml:space="preserve">
+    <value>Edit Tags</value>
+  </data>
+  <data name="PlaylistsButton.Content" xml:space="preserve">
+    <value>Playlists</value>
+  </data>
+  <data name="EnrichMetadataButton.Content" xml:space="preserve">
+    <value>Enrich Metadata</value>
+  </data>
+  <data name="SettingsButton.Content" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+</root>

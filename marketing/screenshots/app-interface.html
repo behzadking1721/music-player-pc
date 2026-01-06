@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Player PC - Screenshot Template</title>
+    <link rel="stylesheet" href="../branding/design-system.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: var(--font-family-primary);
+            background: var(--color-neutral-100);
+            padding: 20px;
+        }
+        
+        .screenshot-container {
+            width: 1200px;
+            height: 800px;
+            background: var(--color-neutral-50);
+            border-radius: 12px;
+            box-shadow: var(--shadow-2xl);
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        
+        .app-header {
+            height: 60px;
+            background: var(--color-neutral-800);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            color: white;
+        }
+        
+        .window-controls {
+            display: flex;
+            gap: 8px;
+            margin-right: 20px;
+        }
+        
+        .control {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .control.close { background: #ef4444; }
+        .control.minimize { background: #f59e0b; }
+        .control.maximize { background: #10b981; }
+        
+        .app-title {
+            font-size: 1rem;
+            font-weight: var(--font-weight-medium);
+        }
+        
+        .app-content {
+            height: calc(100% - 120px);
+            display: flex;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: var(--color-neutral-100);
+            border-right: 1px solid var(--color-neutral-200);
+            padding: 20px;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 30px;
+        }
+        
+        .sidebar-title {
+            font-size: 0.9rem;
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-neutral-600);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .sidebar-item {
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            margin-bottom: 4px;
+            cursor: pointer;
+            transition: background-color var(--duration-fast);
+        }
+        
+        .sidebar-item:hover {
+            background: var(--color-neutral-200);
+        }
+        
+        .sidebar-item.active {
+            background: var(--color-primary-100);
+            color: var(--color-primary-700);
+            font-weight: var(--font-weight-medium);
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .content-title {
+            font-size: 1.5rem;
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-neutral-900);
+        }
+        
+        .search-bar {
+            width: 300px;
+            padding: 8px 12px;
+            border: 1px solid var(--color-neutral-300);
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+        }
+        
+        .track-list {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        
+        .track-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--color-neutral-100);
+            transition: background-color var(--duration-fast);
+        }
+        
+        .track-item:hover {
+            background: var(--color-neutral-50);
+        }
+        
+        .track-item:last-child {
+            border-bottom: none;
+        }
+        
+        .track-cover {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-md);
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .track-info {
+            flex: 1;
+        }
+        
+        .track-title {
+            font-weight: var(--font-weight-medium);
+            color: var(--color-neutral-900);
+            margin-bottom: 2px;
+        }
+        
+        .track-artist {
+            font-size: 0.85rem;
+            color: var(--color-neutral-600);
+        }
+        
+        .track-duration {
+            font-size: 0.85rem;
+            color: var(--color-neutral-500);
+        }
+        
+        .player-bar {
+            height: 60px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            color: white;
+        }
+        
+        .now-playing {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+        
+        .now-playing-cover {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-md);
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .now-playing-info {
+            flex: 1;
+        }
+        
+        .now-playing-title {
+            font-weight: var(--font-weight-medium);
+            margin-bottom: 2px;
+        }
+        
+        .now-playing-artist {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+        
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .control-btn {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color var(--duration-fast);
+        }
+        
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .control-btn.play {
+            width: 40px;
+            height: 40px;
+            background: white;
+            color: var(--color-primary-600);
+        }
+    </style>
+</head>
+<body>
+    <div class="screenshot-container">
+        <div class="app-header">
+            <div class="window-controls">
+                <div class="control close"></div>
+                <div class="control minimize"></div>
+                <div class="control maximize"></div>
+            </div>
+            <div class="app-title">Music Player PC</div>
+        </div>
+        
+        <div class="app-content">
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <div class="sidebar-title">Library</div>
+                    <div class="sidebar-item active">All Music</div>
+                    <div class="sidebar-item">Recently Added</div>
+                    <div class="sidebar-item">Favorites</div>
+                    <div class="sidebar-item">Artists</div>
+                    <div class="sidebar-item">Albums</div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <div class="sidebar-title">Playlists</div>
+                    <div class="sidebar-item">My Favorites</div>
+                    <div class="sidebar-item">Rock Classics</div>
+                    <div class="sidebar-item">Jazz Collection</div>
+                    <div class="sidebar-item">Study Music</div>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <div class="content-header">
+                    <h1 class="content-title">All Music</h1>
+                    <input type="text" class="search-bar" placeholder="Search your music...">
+                </div>
+                
+                <div class="track-list">
+                    <div class="track-item">
+                        <div class="track-cover">🎵</div>
+                        <div class="track-info">
+                            <div class="track-title">Bohemian Rhapsody</div>
+                            <div class="track-artist">Queen</div>
+                        </div>
+                        <div class="track-duration">5:55</div>
+                    </div>
+                    
+                    <div class="track-item">
+                        <div class="track-cover">🎸</div>
+                        <div class="track-info">
+                            <div class="track-title">Hotel California</div>
+                            <div class="track-artist">Eagles</div>
+                        </div>
+                        <div class="track-duration">6:30</div>
+                    </div>
+                    
+                    <div class="track-item">
+                        <div class="track-cover">🎹</div>
+                        <div class="track-info">
+                            <div class="track-title">Imagine</div>
+                            <div class="track-artist">John Lennon</div>
+                        </div>
+                        <div class="track-duration">3:07</div>
+                    </div>
+                    
+                    <div class="track-item">
+                        <div class="track-cover">🥁</div>
+                        <div class="track-info">
+                            <div class="track-title">Billie Jean</div>
+                            <div class="track-artist">Michael Jackson</div>
+                        </div>
+                        <div class="track-duration">4:54</div>
+                    </div>
+                    
+                    <div class="track-item">
+                        <div class="track-cover">🎤</div>
+                        <div class="track-info">
+                            <div class="track-title">Sweet Child O' Mine</div>
+                            <div class="track-artist">Guns N' Roses</div>
+                        </div>
+                        <div class="track-duration">5:03</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="player-bar">
+            <div class="now-playing">
+                <div class="now-playing-cover">🎵</div>
+                <div class="now-playing-info">
+                    <div class="now-playing-title">Bohemian Rhapsody</div>
+                    <div class="now-playing-artist">Queen</div>
+                </div>
+            </div>
+            
+            <div class="player-controls">
+                <button class="control-btn">⏮</button>
+                <button class="control-btn play">▶</button>
+                <button class="control-btn">⏭</button>
+                <button class="control-btn">🔊</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

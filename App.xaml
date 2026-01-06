@@ -1,0 +1,26 @@
+<Application
+    x:Class="MusicPlayer.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:MusicPlayer.Helpers">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <ResourceDictionary Source="Themes/LightTheme.xaml"/>
+                <ResourceDictionary Source="Themes/DarkTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            
+            <!-- Converters -->
+            <helpers:TimeSpanConverter x:Key="TimeSpanConverter"/>
+            <helpers:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+            
+            <!-- Scalable Font Styles -->
+            <x:Double x:Key="ScaledFontSize">14</x:Double>
+            <Style x:Key="ScalableTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+                <Setter Property="FontSize" Value="{ThemeResource ScaledFontSize}"/>
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
+

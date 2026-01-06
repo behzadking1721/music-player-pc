@@ -1,0 +1,76 @@
+<ContentDialog
+    x:Class="MusicPlayer.Views.TagEditorDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="{x:Bind GetDialogTitle(ViewModel.IsMultiEdit, ViewModel.SelectedTracks.Count), Mode=OneWay}"
+    PrimaryButtonText="Save"
+    SecondaryButtonText="Cancel"
+    PrimaryButtonCommand="{x:Bind ViewModel.SaveTagsCommand}"
+    DefaultButton="Primary">
+
+    <ScrollViewer MaxHeight="600" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" Padding="24">
+            <!-- Status Message -->
+            <InfoBar x:Name="StatusInfoBar" 
+                     Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                     Severity="Informational"
+                     IsOpen="{x:Bind IsStatusVisible(ViewModel.StatusMessage), Mode=OneWay}"/>
+
+            <!-- Progress Bar -->
+            <ProgressBar Value="{x:Bind ViewModel.Progress, Mode=OneWay}"
+                         Visibility="{x:Bind ViewModel.IsSaving, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                         IsIndeterminate="False"/>
+
+            <!-- Cover Art -->
+            <StackPanel Orientation="Horizontal" Spacing="16">
+                <Border Width="120" Height="120" Background="{ThemeResource SystemControlBackgroundBaseLowBrush}">
+                    <Image x:Name="CoverArtImage" Stretch="UniformToFill"/>
+                </Border>
+                <Button Content="Select Cover Art" Click="SelectCoverArt"/>
+            </StackPanel>
+
+            <!-- Title -->
+            <StackPanel>
+                <TextBlock Text="Title" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                <TextBox Text="{x:Bind ViewModel.Title, Mode=TwoWay}" PlaceholderText="Enter title"/>
+            </StackPanel>
+
+            <!-- Artist -->
+            <StackPanel>
+                <TextBlock Text="Artist" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                <TextBox Text="{x:Bind ViewModel.Artist, Mode=TwoWay}" PlaceholderText="Enter artist"/>
+            </StackPanel>
+
+            <!-- Album -->
+            <StackPanel>
+                <TextBlock Text="Album" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                <TextBox Text="{x:Bind ViewModel.Album, Mode=TwoWay}" PlaceholderText="Enter album"/>
+            </StackPanel>
+
+            <!-- Year and Track Number -->
+            <Grid ColumnDefinitions="*,16,*">
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Year" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                    <NumberBox Value="{x:Bind ViewModel.Year, Mode=TwoWay}" PlaceholderText="Year"/>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="2" Visibility="{x:Bind ViewModel.IsMultiEdit, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}">
+                    <TextBlock Text="Track Number" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                    <NumberBox Value="{x:Bind ViewModel.TrackNumber, Mode=TwoWay}" PlaceholderText="Track #"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Genre -->
+            <StackPanel>
+                <TextBlock Text="Genre" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                <TextBox Text="{x:Bind ViewModel.Genre, Mode=TwoWay}" PlaceholderText="Enter genre"/>
+            </StackPanel>
+
+            <!-- Auto-fill Button -->
+            <Button Content="Auto-fill from MusicBrainz" 
+                    Command="{x:Bind ViewModel.AutoFillFromMusicBrainzCommand}"
+                    Visibility="{x:Bind ViewModel.IsMultiEdit, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}"
+                    HorizontalAlignment="Left"/>
+        </StackPanel>
+    </ScrollViewer>
+</ContentDialog>

@@ -1,0 +1,59 @@
+<Project>
+  <PropertyGroup>
+    <!-- Language and Framework -->
+    <TargetFramework>net7.0-windows10.0.19041.0</TargetFramework>
+    <UseWinUI>true</UseWinUI>
+    <Nullable>enable</Nullable>
+    <LangVersion>11.0</LangVersion>
+    
+    <!-- Static Analysis -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsAsErrors />
+    <WarningsNotAsErrors>NU1701;NU1702;NU1705</WarningsNotAsErrors>
+    <WarningLevel>5</WarningLevel>
+    
+    <!-- Code Analysis -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <CodeAnalysisRuleSet>$(MSBuildThisFileDirectory)code-analysis.ruleset</CodeAnalysisRuleSet>
+    
+    <!-- Documentation -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    
+    <!-- Assembly Info -->
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Code Analysis Packages -->
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.3.4">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="7.0.4">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="9.12.0.78982">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="StyleCop.Analyzers" Version="1.2.0-beta.507">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Analyzer Rules -->
+  <PropertyGroup>
+    <!-- Critical Rules as Errors -->
+    <WarningsAsErrors>$(WarningsAsErrors);CA1001;CA1009;CA1016;CA1033;CA1049;CA1060;CA1061;CA1063;CA1065;CA1301;CA1400;CA1401;CA1403;CA1404;CA1405;CA1410;CA1415;CA1821;CA1900;CA1901;CA2002;CA2100;CA2101;CA2108;CA2111;CA2112;CA2114;CA2116;CA2117;CA2122;CA2123;CA2124;CA2126;CA2131;CA2132;CA2133;CA2134;CA2137;CA2138;CA2140;CA2141;CA2146;CA2147;CA2149;CA2200;CA2202;CA2207;CA2212;CA2213;CA2214;CA2216;CA2220;CA2229;CA2231;CA2232;CA2235;CA2236;CA2237;CA2238;CA2240;CA2241;CA2242</WarningsAsErrors>
+    
+    <!-- SonarQube Rules as Errors -->
+    <WarningsAsErrors>$(WarningsAsErrors);S112;S125;S1481;S1854;S2583;S3923;S3242;S1125</WarningsAsErrors>
+  </PropertyGroup>
+</Project>

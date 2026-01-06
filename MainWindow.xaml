@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="MusicPlayer.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:views="using:MusicPlayer.Views"
+    mc:Ignorable="d"
+    Title="Music Player">
+
+    <Window.KeyboardAccelerators>
+        <KeyboardAccelerator Key="Comma" Modifiers="Control" Invoked="SettingsAccelerator_Invoked"/>
+    </Window.KeyboardAccelerators>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Navigation Bar -->
+        <Grid Grid.Row="0" Background="{ThemeResource SystemControlAcrylicWindowBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock 
+                x:Uid="AppTitleText"
+                Style="{StaticResource TitleTextBlockStyle}"
+                Margin="20,10"
+                Grid.Column="0"
+                VerticalAlignment="Center"/>
+
+            <AutoSuggestBox 
+                x:Name="SearchBox"
+                Grid.Column="1"
+                Margin="16,10"
+                x:Uid="SearchBoxPlaceholder"
+                QuerySubmitted="SearchBox_QuerySubmitted"
+                VerticalAlignment="Center"/>
+
+            <StackPanel 
+                Orientation="Horizontal"
+                Grid.Column="2"
+                Margin="10,10,20,10"
+                Spacing="8">
+                <Button 
+                    x:Uid="EditTagsButton"
+                    Command="{x:Bind ViewModel.OpenTagEditorCommand, Mode=OneWay}"/>
+                <Button 
+                    x:Uid="PlaylistsButton"
+                    Command="{x:Bind ViewModel.OpenPlaylistManagementCommand, Mode=OneWay}"/>
+                <Button 
+                    x:Uid="EnrichMetadataButton"
+                    Command="{x:Bind ViewModel.EnrichAllTracksCommand, Mode=OneWay}"/>
+                <Button 
+                    x:Uid="SettingsButton"
+                    Command="{x:Bind ViewModel.OpenSettingsCommand, Mode=OneWay}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Enrichment Progress Bar -->
+            <Grid 
+                Grid.Row="0" 
+                Grid.Column="0" 
+                Grid.ColumnSpan="3"
+                Background="{ThemeResource SystemControlAcrylicWindowBrush}"
+                Visibility="{x:Bind ViewModel.IsEnriching, Mode=OneWay}">
+                <StackPanel Orientation="Vertical" Padding="16,8">
+                    <TextBlock 
+                        Text="{x:Bind ViewModel.EnrichmentStatus, Mode=OneWay}"
+                        Style="{StaticResource BodyTextBlockStyle}"
+                        Margin="0,0,0,8"/>
+                    <ProgressBar 
+                        Value="{x:Bind ViewModel.EnrichmentProgress, Mode=OneWay}"
+                        Maximum="100"
+                        IsIndeterminate="False"/>
+                </StackPanel>
+            </Grid>
+
+            <views:TrackListView Grid.Row="1" Grid.Column="0" x:Name="TrackListView"/>
+            <views:TagDetailsPanel Grid.Row="1" Grid.Column="1" x:Name="TagDetailsPanel"/>
+            
+            <!-- Lyrics Panel -->
+            <Border Grid.Row="1" Grid.Column="2" Width="300" BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}" BorderThickness="1,0,0,0">
+                <views:LyricsPanel x:Name="LyricsPanel" 
+                                   CurrentLine="{Binding CurrentLrcLine, Mode=OneWay}"/>
+            </Border>
+        </Grid>
+
+        <!-- Player Control Bar -->
+        <views:PlayerControlBar Grid.Row="2" x:Name="PlayerControlBar"/>
+    </Grid>
+</Window>
+

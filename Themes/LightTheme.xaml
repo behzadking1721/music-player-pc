@@ -1,0 +1,16 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <!-- Custom Light Theme Colors -->
+    <Color x:Key="CustomAccentColor">#0078D4</Color>
+    <SolidColorBrush x:Key="CustomAccentBrush" Color="{StaticResource CustomAccentColor}"/>
+    
+    <!-- Background Colors -->
+    <SolidColorBrush x:Key="CustomBackgroundBrush" Color="#F3F3F3"/>
+    <SolidColorBrush x:Key="CustomCardBackgroundBrush" Color="#FFFFFF"/>
+    
+    <!-- Text Colors -->
+    <SolidColorBrush x:Key="CustomTextPrimaryBrush" Color="#000000"/>
+    <SolidColorBrush x:Key="CustomTextSecondaryBrush" Color="#666666"/>
+</ResourceDictionary>

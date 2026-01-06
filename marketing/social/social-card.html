@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Player PC - Social Card</title>
+    <link rel="stylesheet" href="../branding/design-system.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: var(--font-family-primary);
+            background: var(--gradient-primary);
+            color: white;
+            overflow: hidden;
+        }
+        
+        .social-card {
+            width: 1200px;
+            height: 630px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 60px;
+            position: relative;
+        }
+        
+        .card-content {
+            flex: 1;
+            max-width: 600px;
+        }
+        
+        .logo {
+            width: 200px;
+            height: auto;
+            margin-bottom: 30px;
+            filter: brightness(0) invert(1);
+        }
+        
+        .card-title {
+            font-size: 3rem;
+            font-weight: var(--font-weight-bold);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        
+        .card-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+        }
+        
+        .feature-item::before {
+            content: "✓";
+            margin-right: 10px;
+            font-weight: bold;
+            color: #10b981;
+        }
+        
+        .card-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .app-icon {
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .icon-content {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+        
+        .background-circles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.1;
+        }
+        
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: white;
+        }
+        
+        .circle1 {
+            width: 300px;
+            height: 300px;
+            top: -150px;
+            right: -150px;
+        }
+        
+        .circle2 {
+            width: 200px;
+            height: 200px;
+            bottom: -100px;
+            left: -100px;
+        }
+        
+        .circle3 {
+            width: 150px;
+            height: 150px;
+            top: 50%;
+            left: 20%;
+        }
+    </style>
+</head>
+<body>
+    <div class="social-card">
+        <div class="background-circles">
+            <div class="circle circle1"></div>
+            <div class="circle circle2"></div>
+            <div class="circle circle3"></div>
+        </div>
+        
+        <div class="card-content">
+            <img src="../branding/logos/logo-full.svg" alt="Music Player PC" class="logo">
+            
+            <h1 class="card-title">Music Player PC</h1>
+            <p class="card-subtitle">Modern, Fast, Beautiful Audio Experience</p>
+            
+            <div class="features-grid">
+                <div class="feature-item">Smart Metadata</div>
+                <div class="feature-item">Synchronized Lyrics</div>
+                <div class="feature-item">Multi-language</div>
+                <div class="feature-item">Privacy-First</div>
+                <div class="feature-item">Beautiful Themes</div>
+                <div class="feature-item">Open Source</div>
+            </div>
+        </div>
+        
+        <div class="card-visual">
+            <div class="app-icon">
+                <div class="icon-content">🎵</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

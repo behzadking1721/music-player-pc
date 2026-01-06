@@ -1,0 +1,165 @@
+<UserControl
+    x:Class="MusicPlayer.Views.TagDetailsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:MusicPlayer.Models"
+    mc:Ignorable="d">
+
+    <ScrollViewer>
+        <StackPanel Orientation="Vertical" Spacing="16" Padding="16">
+            <!-- Cover Art -->
+            <Image 
+                Width="200" 
+                Height="200" 
+                Source="{x:Bind ViewModel.SelectedTrack.CoverArtPath, Mode=OneWay}"
+                HorizontalAlignment="Center"
+                Stretch="UniformToFill"/>
+
+            <!-- Track Details -->
+            <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.SelectedTrack, Converter={StaticResource NullToVisibilityConverter}, Mode=OneWay}">
+                <!-- Title -->
+                <StackPanel>
+                    <TextBlock 
+                        Text="Title:" 
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock 
+                        Text="{x:Bind ViewModel.SelectedTrack.Title, Mode=OneWay}" 
+                        Style="{StaticResource BodyTextBlockStyle}"/>
+                </StackPanel>
+
+                <!-- Artist -->
+                <StackPanel>
+                    <TextBlock 
+                        Text="Artist:" 
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock 
+                        Text="{x:Bind ViewModel.SelectedTrack.Artist.Name, Mode=OneWay}" 
+                        Style="{StaticResource BodyTextBlockStyle}"/>
+                </StackPanel>
+
+                <!-- Album -->
+                <StackPanel>
+                    <TextBlock 
+                        Text="Album:" 
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock 
+                        Text="{x:Bind ViewModel.SelectedTrack.Album.Title, Mode=OneWay}" 
+                        Style="{StaticResource BodyTextBlockStyle}"/>
+                </StackPanel>
+
+                <!-- Duration -->
+                <StackPanel>
+                    <TextBlock 
+                        Text="Duration:" 
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock 
+                        Text="{x:Bind ViewModel.SelectedTrack.Duration, Mode=OneWay, Converter={StaticResource TimeSpanConverter}}" 
+                        Style="{StaticResource BodyTextBlockStyle}"/>
+                </StackPanel>
+
+                <!-- Year -->
+                <StackPanel Visibility="{x:Bind ViewModel.SelectedTrack.Year, Converter={StaticResource NullToVisibilityConverter}, Mode=OneWay}">
+                    <TextBlock 
+                        Text="Year:" 
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock 
+                        Text="{x:Bind ViewModel.SelectedTrack.Year, Mode=OneWay}" 
+                        Style="{StaticResource BodyTextBlockStyle}"/>
+                </StackPanel>
+
+                <!-- Genre -->
+                <StackPanel Visibility="{x:Bind ViewModel.SelectedTrack.Genre, Converter={StaticResource NullToVisibilityConverter}, Mode=OneWay}">
+                    <TextBlock 
+                        Text="Genre:" 
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock 
+                        Text="{x:Bind ViewModel.SelectedTrack.Genre, Mode=OneWay}" 
+                        Style="{StaticResource BodyTextBlockStyle}"/>
+                </StackPanel>
+
+                <!-- Bitrate -->
+                <StackPanel Visibility="{x:Bind ViewModel.SelectedTrack.Bitrate, Converter={StaticResource NullToVisibilityConverter}, Mode=OneWay}">
+                    <TextBlock 
+                        Text="Bitrate:" 
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock 
+                        Text="{x:Bind ViewModel.SelectedTrack.Bitrate, Mode=OneWay}" 
+                        Style="{StaticResource BodyTextBlockStyle}"/>
+                </StackPanel>
+
+                <!-- Sample Rate -->
+                <StackPanel Visibility="{x:Bind ViewModel.SelectedTrack.SampleRate, Converter={StaticResource NullToVisibilityConverter}, Mode=OneWay}">
+                    <TextBlock 
+                        Text="Sample Rate:" 
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock 
+                        Text="{x:Bind ViewModel.SelectedTrack.SampleRate, Mode=OneWay}" 
+                        Style="{StaticResource BodyTextBlockStyle}"/>
+                </StackPanel>
+
+                <!-- File Size -->
+                <StackPanel>
+                    <TextBlock 
+                        Text="File Size:" 
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock 
+                        x:Name="FileSizeText"
+                        Style="{StaticResource BodyTextBlockStyle}"/>
+                </StackPanel>
+
+                <!-- File Path -->
+                <StackPanel>
+                    <TextBlock 
+                        Text="File Path:" 
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock 
+                        Text="{x:Bind ViewModel.SelectedTrack.FilePath, Mode=OneWay}" 
+                        Style="{StaticResource BodyTextBlockStyle}"
+                        TextWrapping="Wrap"
+                        TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <!-- Action Buttons -->
+                <StackPanel Orientation="Vertical" Spacing="8" Margin="0,16,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button 
+                            Content="Play"
+                            Click="PlayButton_Click"/>
+                        <Button 
+                            Content="Add to Queue"
+                            Click="AddToQueueButton_Click"/>
+                        <Button 
+                            Content="Edit Tags"
+                            IsEnabled="False"/>
+                    </StackPanel>
+                    <Button 
+                        Content="Enrich This Track"
+                        Command="{x:Bind ViewModel.EnrichSelectedTrackCommand, Mode=OneWay}"
+                        ToolTipService.ToolTip="Enrich metadata for this track from MusicBrainz"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Empty State -->
+            <TextBlock 
+                Text="Select a track to view details" 
+                Style="{StaticResource BodyTextBlockStyle}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                Visibility="{x:Bind ViewModel.SelectedTrack, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert, Mode=OneWay}"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
+

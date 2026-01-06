@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="AppTitle" xml:space="preserve">
+    <value>موزیک پلیر</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>تنظیمات</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>تم</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>زبان</value>
+  </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>ظاهر</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>روشن</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>تیره</value>
+  </data>
+  <data name="SystemTheme" xml:space="preserve">
+    <value>پیشفرض سیستم</value>
+  </data>
+  <data name="Accessibility" xml:space="preserve">
+    <value>دسترسیپذیری</value>
+  </data>
+  <data name="FontSize" xml:space="preserve">
+    <value>اندازه فونت</value>
+  </data>
+  <data name="KeyboardNavigation" xml:space="preserve">
+    <value>ناوبری صفحهکلید</value>
+  </data>
+  <data name="RightToLeft" xml:space="preserve">
+    <value>چیدمان راست به چپ</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>ذخیره</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>لغو</value>
+  </data>
+  <data name="SettingsHeader" xml:space="preserve">
+    <value>تنظیمات</value>
+  </data>
+  <data name="AppearanceExpander.Header" xml:space="preserve">
+    <value>ظاهر</value>
+  </data>
+  <data name="ThemeLabel.Text" xml:space="preserve">
+    <value>تم</value>
+  </data>
+  <data name="RtlToggle.Header" xml:space="preserve">
+    <value>چیدمان راست به چپ</value>
+  </data>
+  <data name="RtlToggle.OnContent" xml:space="preserve">
+    <value>فعال</value>
+  </data>
+  <data name="RtlToggle.OffContent" xml:space="preserve">
+    <value>غیرفعال</value>
+  </data>
+  <data name="LanguageExpander.Header" xml:space="preserve">
+    <value>زبان</value>
+  </data>
+  <data name="LanguageLabel.Text" xml:space="preserve">
+    <value>زبان</value>
+  </data>
+  <data name="RestartInfoBar.Message" xml:space="preserve">
+    <value>برای اعمال تغییرات زبان نیاز به راه‌اندازی مجدد است</value>
+  </data>
+  <data name="AccessibilityExpander.Header" xml:space="preserve">
+    <value>دسترسیپذیری</value>
+  </data>
+  <data name="AccessibilityToggle.Header" xml:space="preserve">
+    <value>فعال‌سازی ویژگی‌های دسترسیپذیری</value>
+  </data>
+  <data name="FontSizeLabel.Text" xml:space="preserve">
+    <value>مقیاس اندازه فونت</value>
+  </data>
+  <data name="KeyboardToggle.Header" xml:space="preserve">
+    <value>ناوبری پیشرفته صفحه‌کلید</value>
+  </data>
+  <data name="SaveButton.Content" xml:space="preserve">
+    <value>ذخیره</value>
+  </data>
+  <data name="ResetButton.Content" xml:space="preserve">
+    <value>بازگشت به پیش‌فرض</value>
+  </data>
+  <data name="SettingsDialogTitle.Title" xml:space="preserve">
+    <value>تنظیمات</value>
+  </data>
+  <data name="AppTitleText.Text" xml:space="preserve">
+    <value>موزیک پلیر</value>
+  </data>
+  <data name="SearchBoxPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>جستجوی آهنگ‌ها...</value>
+  </data>
+  <data name="EditTagsButton.Content" xml:space="preserve">
+    <value>ویرایش تگ‌ها</value>
+  </data>
+  <data name="PlaylistsButton.Content" xml:space="preserve">
+    <value>فهرست‌های پخش</value>
+  </data>
+  <data name="EnrichMetadataButton.Content" xml:space="preserve">
+    <value>غنی‌سازی اطلاعات</value>
+  </data>
+  <data name="SettingsButton.Content" xml:space="preserve">
+    <value>تنظیمات</value>
+  </data>
+</root>
